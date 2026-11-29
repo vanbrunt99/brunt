@@ -2944,7 +2944,7 @@ var B = window.B || (window.B = {});
    Tus datos de Olympia se guardan con las mismas llaves y la misma forma: nada se convierte ni se pierde.
    Reglas nuevas: la meta del día sale solo de los gramos de tu fase y nada se borra solo. */
 (function () {
-  B.VERSION = '1.4';
+  B.VERSION = '1.5';
   B.screens = B.screens || {};
   B.pages = B.pages || {};
   var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -3978,7 +3978,7 @@ var B = window.B || (window.B = {});
     var gOut = h('div'), G = [], gBtn = h('button.btn.primary.block', { type: 'button', disabled: true, onclick: function () { addG(); } }, 'Agregar');
     function parseG() {
       gOut.innerHTML = ''; G = []; gBtn.disabled = true; gBtn.textContent = 'Agregar';
-      var txt = ta.value; if (!txt.trim()) return;
+      var txt = B.unflatten(ta.value); if (!txt.trim()) return;
       var r = null; try { r = parseMealImport(txt); } catch (e) {}
       var heads = hasHeads(txt);
       if (r) r.meals.forEach(function (m) { m.items.forEach(function (it) { G.push({ meal: heads ? m.name : picker.get(), name: it.name, qty: it.qty || '', p: +it.p || 0, c: +it.c || 0, f: +it.f || 0, k: +it.k || 0, na: it.na }); }); });
@@ -4105,7 +4105,7 @@ var B = window.B || (window.B = {});
     if (pre) { ta.value = pre; setTimeout(prev, 0); }
     function start() { return _impDate(dIn.value) || date; }
     function plan() {
-      var text = ta.value; if (!text.trim()) return null;
+      var text = B.unflatten(ta.value); if (!text.trim()) return null;
       var M = _impMulti(text);
       if (M && M.length > 1) { var a = _impAssign(M); return { list: a.days.map(function (d) { return { r: d.r, date: d.date }; }), note: a.past ? 'Algunas fechas del texto ya pasaron: van en días seguidos desde ' + B.dmon(start()) + '.' : (a.moved ? 'Los menús van en días seguidos desde ' + B.dmon(start()) + '.' : '') }; }
       var r = parseMealImport(text); if (!r || !r.meals.length) return { list: [], bad: r ? r.bad : [] };
@@ -4120,7 +4120,7 @@ var B = window.B || (window.B = {});
       if (!parsed) return;
       if (!parsed.list.length) {
         var other = B.detectPaste ? B.detectPaste(ta.value) : null;
-        if (other && other !== 'plan') { out.appendChild(h('div.banner.blue', h('span', 'Esto parece ' + ({ foods: 'una lista de alimentos para tu biblioteca', routine: 'una rutina', sodium: 'sodio de tus alimentos' }[other]) + '. '), h('button', { type: 'button', style: { color: 'var(--accent)', fontWeight: '600' }, onclick: function () { var txt = ta.value; s.close(); setTimeout(function () { if (other === 'foods') B.openFoodImport(txt); else if (other === 'routine') B.openRtnImport(txt); else B.naImport(txt); }, 60); } }, 'Abrir su importador ›'))); return; }
+        if (other && other !== 'plan') { out.appendChild(h('div.banner.blue', h('span', 'Esto parece ' + ({ foods: 'una lista de alimentos para tu biblioteca', routine: 'una rutina', sodium: 'sodio de tus alimentos', eaten: 'lo que comiste' }[other]) + '. '), h('button', { type: 'button', style: { color: 'var(--accent)', fontWeight: '600' }, onclick: function () { var txt = ta.value; s.close(); setTimeout(function () { if (other === 'foods') B.openFoodImport(txt); else if (other === 'routine') B.openRtnImport(txt); else if (other === 'eaten') B.openAdd(date, null, { mode: 'gpt', text: txt }); else B.naImport(txt); }, 60); } }, 'Abrir su importador ›'))); return; }
         out.appendChild(h('div.banner.red', 'No encontré alimentos en el texto. Revisa que tenga líneas con «- Alimento | cantidad | P | C | G».')); return;
       }
       var first = parsed.list[0], tt = _impTotals(first.r), g = B.goal(first.date);
@@ -7689,8 +7689,38 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
   var h = B.h, I = B.icon;
 
   /* ── reconocer el texto pegado ── */
+  /* Al copiar de ChatGPT en el iPhone a veces los renglones llegan pegados: «RUTINA: Lunes Pull - Jalón | Espalda | 3 | 8-12 | 180 - Remo…».
+     Esto los vuelve a separar: cada «… | … » después de « - » es un renglón nuevo. Lo que va antes del primero es el título
+     (si el renglón no empieza con viñeta). «8-12» no se toca (sin espacios) y «10 - 12 | 90» sigue en el mismo renglón. */
+  var SEP = /\s+[-–—•·]\s+/, BUL = /^\s*[-–—•·*]\s/;
+  function isItem(t) { var i = t.indexOf('|'); return i > 0 && /[a-záéíóúüñ]/i.test(t.slice(0, i)); }
+  function splitInline(line) {
+    var toks = line.split(SEP); if (toks.length < 2) return [line];
+    var bullet = BUL.test(line), nIt = toks.filter(isItem).length;
+    if (nIt < 2 && !(nIt === 1 && !bullet && toks[0].indexOf('|') < 0)) return [line];
+    var out = [], i = 0, cur = null, pend = [], hd = [];
+    if (!bullet) { while (i < toks.length && !isItem(toks[i])) hd.push(toks[i++]); if (hd.length) out.push(hd.join(' - ')); }
+    for (; i < toks.length; i++) {
+      var t = toks[i];
+      if (isItem(t)) { if (cur !== null) out.push(cur); cur = (pend.length ? pend.join(' - ') + ' - ' : '') + t; pend = []; }
+      else if (t.indexOf('|') >= 0 && cur !== null) { cur += ' - ' + (pend.length ? pend.join(' - ') + ' - ' : '') + t; pend = []; }
+      else pend.push(t);
+    }
+    if (pend.length) cur = cur !== null ? cur + ' - ' + pend.join(' - ') : pend.join(' - ');
+    if (cur !== null) out.push(cur);
+    return out.map(function (l, k) { return (k === 0 && hd.length) || BUL.test(l) ? l : '- ' + l.trim(); });
+  }
+  B.unflatten = function (text) {
+    var s = String(text || '').replace(/\r/g, '');
+    /* «RUTINAS OLYMPIA RUTINA: …» o «… | 0 RUTINA: …» → cada rutina en su renglón */
+    s = s.replace(/([^\n])[ \t]+(rutina\s*\d*\s*:)/gi, '$1\n$2');
+    var out = [];
+    s.split('\n').forEach(function (l) { splitInline(l).forEach(function (x) { out.push(x); }); });
+    return out.join('\n');
+  };
+
   B.detectPaste = function (t) {
-    var s = String(t || ''), low = s.toLowerCase();
+    var s = B.unflatten(t), low = s.toLowerCase();
     if (/^\s*#*\s*registro\s+brunt\b/im.test(s)) return 'eaten';
     if (/^\s*#*\s*alimentos\s+olympia\b/im.test(s)) return 'foods';
     if (/^\s*#*\s*(rutinas?\s+olympia\b|rutina\s*\d*\s*[:\-–—.])/im.test(s)) return 'routine';
@@ -7793,7 +7823,7 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
     function analyze() {
       var txt = ta.value; prev.innerHTML = ''; P = null; goBtn.disabled = true; goBtn.textContent = 'Agregar a la biblioteca';
       if (!txt.trim()) return;
-      var R = parseFoodImport(txt), lib = S.get('foodLibrary', []), have = {}, near = {};
+      var R = parseFoodImport(B.unflatten(txt)), lib = S.get('foodLibrary', []), have = {}, near = {};
       lib.forEach(function (f) { var n = String(f.name || ''); have[_fimLow(n)] = f; var k = _fimKey(n); if (k && !near[k]) near[k] = n; });
       var seen = {}, seenN = {}, rows = [], bases = lib.map(function (f) { return { k: _fimKey(_foodBase(f)), n: String(f.name || '') }; }).filter(function (x) { return x.k; });
       R.items.forEach(function (it) {
@@ -7855,7 +7885,7 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
     var libRow = B.switchRow('Agregar los ejercicios nuevos a mi biblioteca', true, function (v) { addLib = v; });
     function analyze() {
       prev.innerHTML = ''; P = null; goBtn.disabled = true; if (!ta.value.trim()) return;
-      P = parseRtnImport(ta.value);
+      P = parseRtnImport(B.unflatten(ta.value));
       if (!P.routines.length) { prev.appendChild(h('div.banner', 'No encontré ejercicios. Cada ejercicio va en una línea con «|»: ejercicio | músculo | series | repeticiones | descanso.')); return; }
       var nNew = 0, exist = {}; B.routines().forEach(function (r) { exist[_rxNorm(r.name)] = 1; });
       P.routines.forEach(function (r) {
