@@ -557,6 +557,8 @@ button.row[disabled] { opacity: .4; }
 .toast.on { transform: none; }
 .toast > span { min-width: 0; }
 .row.dimmed > .input { opacity: .5; }
+.set button.n { min-height: 2.75rem; padding: 0; border-radius: 8px; color: var(--label-3); font-size: .85rem; text-align: center; font-variant-numeric: tabular-nums; }
+.set button.n:active, .set button.n.pressed { background: var(--fill-2); color: var(--label); }
 
 </style>
 </head>
@@ -2589,7 +2591,7 @@ var B = window.B || (window.B = {});
   };
 
   /* respuesta al tocar: clase .pressed en pointerdown (iOS a veces retrasa :active) */
-  var PRESS = '.btn,.icon-btn,.row-btn,.card.tap,button.row,.row.tap,.chip,.check,.set .done,.tab,.live-bar,.stepper button,.lk-k,button.stat,.navback,.hero-row';
+  var PRESS = '.btn,.icon-btn,.row-btn,.set button.n,.card.tap,button.row,.row.tap,.chip,.check,.set .done,.tab,.live-bar,.stepper button,.lk-k,button.stat,.navback,.hero-row';
   document.addEventListener('pointerdown', function (e) {
     var el = e.target.closest && e.target.closest(PRESS); if (!el) return;
     el.classList.add('pressed');
@@ -3080,7 +3082,7 @@ var B = window.B || (window.B = {});
    Tus datos de Olympia se guardan con las mismas llaves y la misma forma: nada se convierte ni se pierde.
    Reglas nuevas: la meta del día sale solo de los gramos de tu fase y nada se borra solo. */
 (function () {
-  B.VERSION = '1.6';
+  B.VERSION = '1.7';
   B.screens = B.screens || {};
   B.pages = B.pages || {};
   var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -4882,7 +4884,7 @@ var B = window.B || (window.B = {});
           kg.addEventListener('input', function () { x.kg = kg.value.trim(); }); if (rp) rp.addEventListener('input', function () { x.reps = rp.value.trim(); });
           card.appendChild(h('div', { style: { display: 'grid', gridTemplateColumns: isC ? '1.6rem 1fr 2.4rem' : '1.6rem 1fr 1fr 2.4rem 2.4rem', gap: '.4rem', alignItems: 'center', marginBottom: '.35rem' } },
             h('span.t-sub.dim', String(si + 1)), kg, rp,
-            isC ? null : h('button.icon-btn', { type: 'button', 'aria-label': 'Agregar dropset', title: 'Dropset', onclick: function () { x.drops = x.drops || []; var last = x.drops[x.drops.length - 1] || x; var w = parseFloat(String(last.kg).replace(',', '.')); x.drops.push({ kg: w > 0 ? String(Math.round(w * 0.8 / (unitL === 'kg' ? 1 : 2.5)) * (unitL === 'kg' ? 1 : 2.5)) : '', reps: '' }); sh.touch(); paint(); } }, '↘'),
+            isC ? null : h('button.icon-btn', { type: 'button', 'aria-label': 'Agregar dropset', title: 'Dropset', onclick: function () { x.drops = x.drops || []; var last = x.drops[x.drops.length - 1] || x; var w = parseFloat(String(last.kg).replace(',', '.')); x.drops.push({ kg: w > 0 ? String(Math.round(w * 0.8 / (unitL === 'kg' ? 1 : 2.5)) * (unitL === 'kg' ? 1 : 2.5)) : '', reps: '', nw: 1 }); sh.touch(); paint(); } }, '↘'),
             h('button.icon-btn', { type: 'button', 'aria-label': 'Quitar serie ' + (si + 1), onclick: function () { e.sets.splice(si, 1); sh.touch(); paint(); } }, I('minus'))));
           (x.drops || []).forEach(function (d, di) {
             var dk = inp(d.kg, 'Peso dropset'), dr = inp(d.reps, 'Reps dropset');
@@ -4902,7 +4904,7 @@ var B = window.B || (window.B = {});
       var log = [], mb = {}, done = 0;
       s.exerciseLog.forEach(function (e) {
         var isC = e.muscle === 'Cardio', sets = (e.sets || []).filter(function (x) { return String(x.kg || '').trim() || String(x.reps || '').trim(); }).map(function (x) {
-          return isC ? { kg: x.kg, reps: '', done: true, drops: [] } : { kg: x.kg, reps: x.reps, done: true, drops: (x.drops || []).filter(function (d) { return d.kg || d.reps; }).map(function (d) { return { kg: d.kg, reps: d.reps }; }) };
+          return isC ? { kg: x.kg, reps: '', done: true, drops: [] } : { kg: x.kg, reps: x.reps, done: true, drops: (x.drops || []).filter(function (d) { return d.nw ? String(d.reps || '').trim() : (d.kg || d.reps); }).map(function (d) { return { kg: d.kg, reps: d.reps }; }) };
         });
         if (!sets.length) return;
         log.push({ name: e.name, muscle: e.muscle, sets: sets }); done += sets.length;
@@ -5003,7 +5005,7 @@ var B = window.B || (window.B = {});
         var rp = h('input.input' + (isC ? '.hide' : ''), { type: 'text', inputmode: 'numeric', value: s.reps || '', placeholder: '—', 'aria-label': 'Repeticiones serie ' + (si + 1) });
         kg.addEventListener('input', function () { var y = sess(); y.exercises[ei].loggedSets[si].kg = kg.value.trim(); saveSess(y); });
         rp.addEventListener('input', function () { var y = sess(); y.exercises[ei].loggedSets[si].reps = rp.value.trim(); saveSess(y); });
-        var row = h('div.set' + (s.done ? '.ok' : ''), h('span.n', String(si + 1)), kg, isC ? h('span') : rp,
+        var row = h('div.set' + (s.done ? '.ok' : ''), h('button.n', { type: 'button', 'aria-label': 'Opciones de la serie ' + (si + 1), onclick: function () { setMenu(ei, si); } }, String(si + 1)), kg, isC ? h('span') : rp,
           h('button.done', { type: 'button', 'aria-pressed': s.done ? 'true' : 'false', 'aria-label': (s.done ? 'Desmarcar' : 'Marcar') + ' serie ' + (si + 1), onclick: function () {
             var y = sess(), z = y.exercises[ei].loggedSets[si]; z.kg = kg.value.trim(); z.reps = rp.value.trim(); z.done = !z.done; saveSess(y);
             row.classList.toggle('ok', z.done); this.setAttribute('aria-pressed', z.done ? 'true' : 'false'); this.setAttribute('aria-label', (z.done ? 'Desmarcar' : 'Marcar') + ' serie ' + (si + 1)); paintHead();
@@ -5012,7 +5014,7 @@ var B = window.B || (window.B = {});
         if (isC) row.style.gridTemplateColumns = '1.6rem 1fr 0 2.75rem';
         sets.appendChild(row);
         (s.drops || []).forEach(function (d, di) {
-          var dk = h('input.input', { type: 'text', inputmode: 'decimal', value: d.kg || '', placeholder: '—', 'aria-label': 'Peso dropset' });
+          var dk = h('input.input', { type: 'text', inputmode: 'decimal', value: d.kg || '', placeholder: '—', 'aria-label': 'Peso dropset', 'data-drop': si + '-' + di });
           var dr = h('input.input', { type: 'text', inputmode: 'numeric', value: d.reps || '', placeholder: '—', 'aria-label': 'Reps dropset' });
           dk.addEventListener('input', function () { var y = sess(); y.exercises[ei].loggedSets[si].drops[di].kg = dk.value.trim(); saveSess(y); });
           dr.addEventListener('input', function () { var y = sess(); y.exercises[ei].loggedSets[si].drops[di].reps = dr.value.trim(); saveSess(y); });
@@ -5022,17 +5024,36 @@ var B = window.B || (window.B = {});
       card.appendChild(sets);
       card.appendChild(h('div.ex-foot',
         h('button.btn', { type: 'button', onclick: function () { var y = sess(), L = y.exercises[ei].loggedSets, l = L[L.length - 1] || {}; L.push({ kg: l.kg || '', reps: l.reps || '', done: false, drops: [] }); saveSess(y); draw(); } }, I('plus'), 'Serie'),
-        isC ? null : h('button.btn', { type: 'button', onclick: function () {
-          var y = sess(), L = y.exercises[ei].loggedSets, idx = -1; L.forEach(function (s, i) { if (s.done) idx = i; });
-          if (idx < 0) { B.toast('Marca primero una serie como hecha'); return; }
-          var w = parseFloat(String(L[idx].kg).replace(',', '.')) || 0, step = u === 'lb' ? 2.5 : 1, sug = w ? Math.max(0, Math.round(w * 0.8 / step) * step) : '';
-          L[idx].drops = L[idx].drops || []; L[idx].drops.push({ kg: sug === '' ? '' : String(sug), reps: '' }); saveSess(y); draw();
-        } }, '↘ Dropset')));
+        isC ? null : h('button.btn', { type: 'button', onclick: function () { dropPicker(ei); } }, '↘ Dropset')));
       return card;
+    }
+    /* dropset en la serie que tú elijas (hecha o no): el peso sugerido es 80 % del de esa serie,
+       o de su último dropset si ya tiene uno; si esa serie aún no tiene peso, toma el de la serie anterior */
+    function addDrop(ei, si) {
+      var y = sess(), L = y.exercises[ei].loggedSets, z = L[si]; if (!z) return;
+      z.drops = z.drops || [];
+      var src = z.drops.length ? z.drops[z.drops.length - 1].kg : z.kg;
+      for (var k = si; !parseFloat(String(src || '').replace(',', '.')) && k > 0; k--) src = L[k - 1].kg;
+      var w = parseFloat(String(src || '').replace(',', '.')) || 0, step = B.unit() === 'lb' ? 2.5 : 1, sug = w ? Math.max(0, Math.round(w * 0.8 / step) * step) : '';
+      z.drops.push({ kg: sug === '' ? '' : String(sug), reps: '' }); saveSess(y); draw();
+      setTimeout(function () { var c = body.querySelectorAll('.ex')[ei]; var d = c && c.querySelector('[data-drop="' + si + '-' + (z.drops.length - 1) + '"]'); if (d) try { d.focus({ preventScroll: true }); d.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 60);
+    }
+    function setLabel(e, s, i) { return 'Serie ' + (i + 1) + ' · ' + (e.muscle === 'Cardio' ? (s.kg || '—') + ' min' : (s.kg || '—') + ' × ' + (s.reps || '—')) + (s.done ? ' · hecha' : '') + ((s.drops || []).length ? ' · ' + s.drops.length + ' dropset' + (s.drops.length > 1 ? 's' : '') : ''); }
+    function dropPicker(ei) {
+      var y = sess(), e = y.exercises[ei], L = e.loggedSets;
+      if (L.length === 1) { addDrop(ei, 0); return; }
+      B.menu('Agregar dropset', L.map(function (s, i) { return { label: setLabel(e, s, i), onClick: function () { addDrop(ei, i); } }; }), e.name + ' · ¿en qué serie va?');
+    }
+    /* tocar el número de una serie: dropset ahí mismo o quitar esa serie */
+    function setMenu(ei, si) {
+      var y = sess(), e = y.exercises[ei], L = e.loggedSets, s = L[si]; if (!s) return;
+      B.menu('Serie ' + (si + 1), [
+        e.muscle === 'Cardio' ? undefined : { label: 'Agregar dropset a esta serie', icon: 'down', onClick: function () { addDrop(ei, si); } },
+        { label: 'Quitar esta serie', icon: 'trash', danger: true, disabled: L.length < 2, sub: L.length < 2 ? 'Es la única: quita el ejercicio desde ⋯' : null, onClick: function () { var z = sess(); z.exercises[ei].loggedSets.splice(si, 1); saveSess(z); draw(); } }], e.name + ' · ' + setLabel(e, s, si).replace(/^Serie \d+ · /, ''));
     }
     function exActions(ei, after) {
       var x = sess(), e = x.exercises[ei], L = e.loggedSets, hasDone = L.some(function (s) { return s.done; });
-      function setTxt(s, i) { return 'Serie ' + (i + 1) + ' · ' + (e.muscle === 'Cardio' ? (s.kg || '—') + ' min' : (s.kg || '—') + ' × ' + (s.reps || '—')) + (s.done ? ' · hecha' : ''); }
+      function setTxt(s, i) { return setLabel(e, s, i); }
       function dropSet(i) { var y = sess(); y.exercises[ei].loggedSets.splice(i, 1); saveSess(y); after(); }
       function swapEx() {
         B.pickExercise(function (ex) { var y = sess(); var keep = y.exercises[ei]; y.exercises[ei] = newEx({ name: ex.name, muscle: ex.muscle, sets: keep.sets || keep.loggedSets.length, reps: keep.reps, rest: keep.rest }); saveSess(y); after(); });
@@ -5102,7 +5123,8 @@ var B = window.B || (window.B = {});
         if (!ss.done) return; dn++;
         if (isC) { mins += parseFloat(ss.kg) || 0; setTxt.push((ss.kg || '?') + 'min'); setData.push({ kg: ss.kg, reps: '', done: true, drops: [] }); }
         else {
-          var dt = '', dA = []; (ss.drops || []).forEach(function (dd) { if (dd.kg || dd.reps) { dt += ' ↘' + (dd.kg || '?') + 'x' + (dd.reps || '?'); dA.push({ kg: dd.kg, reps: dd.reps }); } });
+          /* el peso del dropset viene sugerido: si no anotaste reps, no lo hiciste y no se guarda */
+          var dt = '', dA = []; (ss.drops || []).forEach(function (dd) { if (String(dd.reps || '').trim()) { dt += ' ↘' + (dd.kg || '?') + 'x' + dd.reps; dA.push({ kg: dd.kg, reps: dd.reps }); } });
           setTxt.push((ss.kg ? ss.kg + unitL : '?') + 'x' + (ss.reps || '?') + dt); setData.push({ kg: ss.kg, reps: ss.reps, done: true, drops: dA });
         }
       });
