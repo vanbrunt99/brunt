@@ -559,6 +559,7 @@ button.row[disabled] { opacity: .4; }
 .row.dimmed > .input { opacity: .5; }
 .set button.n { min-height: 2.75rem; padding: 0; border-radius: 8px; color: var(--label-3); font-size: .85rem; text-align: center; font-variant-numeric: tabular-nums; }
 .set button.n:active, .set button.n.pressed { background: var(--fill-2); color: var(--label); }
+.tag.green { background: rgba(48,209,88,.18); color: #5fe08a; }
 
 </style>
 </head>
@@ -3082,7 +3083,7 @@ var B = window.B || (window.B = {});
    Tus datos de Olympia se guardan con las mismas llaves y la misma forma: nada se convierte ni se pierde.
    Reglas nuevas: la meta del día sale solo de los gramos de tu fase y nada se borra solo. */
 (function () {
-  B.VERSION = '1.7';
+  B.VERSION = '1.8';
   B.screens = B.screens || {};
   B.pages = B.pages || {};
   var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -5455,6 +5456,204 @@ var B = window.B || (window.B = {});
     return sh;
   };
 
+  /* ── la biblioteca con ChatGPT: exportar con el formato para responder, e importar la respuesta ──
+     Formato (un ejercicio por renglón, opcionalmente agrupados con «# Músculo»):
+       EJERCICIOS BRUNT
+       - Nombre | Músculo | Descanso (s) | Técnica
+     Los que ya tienes (mismo nombre, sin importar acentos o mayúsculas) se actualizan; los demás se agregan.
+     «Reemplazar toda mi biblioteca» además saca los que no vengan en el texto (los de fábrica se ocultan; historial y rutinas no cambian). */
+  var EXL_HEAD = 'EJERCICIOS BRUNT';
+  function oneLine(t) { return String(t || '').replace(/\s*[\r\n]+\s*/g, ' ').replace(/\|/g, '/').replace(/\s{2,}/g, ' ').trim(); }
+  var MUS_X = { trapecio: 'Espalda', trapecios: 'Espalda', lumbar: 'Espalda', lumbares: 'Espalda', dorsal: 'Espalda', pectoral: 'Pecho', gluteo: 'Gluteos y aductores', aductor: 'Gluteos y aductores', abductor: 'Gluteos y aductores', gemelo: 'Gemelos', isquiotibial: 'Femorales', cuadricep: 'Cuadriceps', abdominal: 'Abdominales' };
+  function musOf(t) {
+    var f = B.fold(String(t || '').replace(/[#*_:]/g, '').replace(/\(\s*\d+\s*\)/g, '')).replace(/\s+/g, ' ').trim();
+    if (!f) return '';
+    var m = normalizeMuscle(f) || MUS_X[f] || '';
+    if (!m) _exLibMuscles().forEach(function (k) { if (!m && (B.fold(k) === f || B.fold(mLabel(k)) === f)) m = k; });
+    return m;
+  }
+  /* «90», «90 s», «1:30», «2 min», «1.5 min», «60-90» → segundos; vacío o «—» → null (no cambia); texto sin números → NaN */
+  function restSec(t) {
+    var s = B.fold(String(t || '')).replace(/,/g, '.').trim();
+    if (!s || /^[-–—?]+$/.test(s) || /^(n\/?a|n\/?d|sin dato)$/.test(s)) return null;
+    var mm = s.match(/^(\d+):(\d{1,2})\b/); if (mm) return Math.min(900, +mm[1] * 60 + +mm[2]);
+    mm = s.match(/(\d+(?:\.\d+)?)\s*min\w*\s*(?:y\s*)?(\d+)\s*s/); if (mm) return Math.min(900, Math.round(+mm[1] * 60 + +mm[2]));
+    var nums = (s.match(/\d+(?:\.\d+)?/g) || []).map(Number); if (!nums.length) return NaN;
+    var v = nums.length > 1 && /\d\s*(-|–|—|a)\s*\d/.test(s) ? (nums[0] + nums[1]) / 2 : nums[0];
+    if (/\bmin/.test(s)) v *= 60;
+    return Math.max(0, Math.min(900, Math.round(v)));
+  }
+  function exlLines() {
+    var L = [], n = 0;
+    _exLibMuscles().forEach(function (m) {
+      var xs = getExListFor(m).slice().sort(B.cmpEs); if (!xs.length) return;
+      L.push(''); L.push('# ' + mLabel(m));
+      xs.forEach(function (x) { n++; L.push('- ' + x + ' | ' + mLabel(m) + ' | ' + exRestSec(x, m, 0) + ' | ' + oneLine(exTechInfo(x, '').note || '')); });
+    });
+    return { n: n, lines: L };
+  }
+  B.exLibPrompt = function () {
+    var lib = exlLines(), ms = RTN_MUSCLES.slice(); _exLibMuscles().forEach(function (m) { if (ms.indexOf(m) < 0) ms.push(m); });
+    return [
+      'Te paso mi biblioteca de ejercicios de la app Brunt (va al final). Ayúdame con lo que te pida (agregar ejercicios, mejorar la técnica, ajustar descansos…) y respóndeme SOLO con el texto para importar, en este formato:',
+      '',
+      EXL_HEAD,
+      '# Músculo',
+      '- Nombre del ejercicio | Músculo | Descanso | Técnica',
+      '',
+      'Cómo llenar cada parte:',
+      '• Nombre: corto y claro, por ejemplo «Press inclinado con mancuernas». Para cambiar uno que ya tengo, copia su nombre EXACTO: así conservo su historial. Si lo escribes distinto, se crea uno nuevo.',
+      '• Músculo: uno de estos, escrito igual: ' + ms.map(mLabel).join(', ') + '.',
+      '• Descanso: segundos entre series, solo el número (60, 90, 120, 180).',
+      '• Técnica: de 1 a 3 frases sobre la ejecución: posición inicial, recorrido, tempo y errores a evitar. Separa las ideas con punto o punto y coma; no uses la barra vertical ni guiones sueltos dentro del texto.',
+      '',
+      'Reglas:',
+      '• El primer renglón es ' + EXL_HEAD + '. Después, un ejercicio por renglón empezando con «- »; puedes agruparlos con «# Músculo».',
+      '• Llena siempre las 4 partes; si una no cambia, repítela igual.',
+      '• Devuelve solo los ejercicios nuevos o los que cambiaste. Si te pido rehacer toda la biblioteca, devuélvela completa.',
+      '• Sin tablas, sin negritas y sin texto antes ni después.',
+      '',
+      'MI BIBLIOTECA ACTUAL (' + lib.n + (lib.n === 1 ? ' ejercicio' : ' ejercicios') + ')'
+    ].concat(lib.lines).join('\n');
+  };
+  B.parseExLib = function (text) {
+    var cur = '', items = [], bad = [];
+    B.unflatten(String(text || '')).split('\n').forEach(function (raw) {
+      var line = raw.replace(/\*\*|__|`/g, '').trim();
+      if (!line) return;
+      if (line.indexOf('|') < 0) { if (line.length < 45) { var mh = musOf(line.replace(/^#+\s*/, '')); if (mh) cur = mh; } return; }
+      var cells = line.replace(/^\|/, '').replace(/\|\s*$/, '').split('|').map(function (c) { return c.trim(); });
+      if (cells.every(function (c) { return !c || /^:?-{2,}:?$/.test(c); })) return;
+      var name = cells[0].replace(/^([-–—•·*]|\d+[.)])\s*/, '').replace(/^["«“']+|["»”']+$/g, '').replace(/\s+/g, ' ').trim(), fn = B.fold(name);
+      if (!name || /^(nombre( del ejercicio)?|ejercicio)$/.test(fn)) return;
+      if (!/[a-zñ]/.test(fn)) { bad.push({ line: line, why: 'sin nombre' }); return; }
+      var rest = cells.slice(1), mus = rest.length ? musOf(rest[0]) : '';
+      /* columna de músculo vacía («Nombre |  | 90 | …»): solo vale si ya lo tienes; no se adivina por el encabezado */
+      var blank = !mus && rest.length >= 3 && !rest[0];
+      if (mus || blank) rest = rest.slice(1);
+      else if (rest.length >= 2 && isNaN(restSec(rest[0])) && rest[0].split(/\s+/).length <= 3) { bad.push({ line: line, name: name, why: 'el músculo «' + rest[0] + '» no está en la lista' }); return; }
+      var rs = rest.length ? restSec(rest[0]) : null, tech;
+      if (rest.length && isNaN(rs)) { rs = null; tech = rest.join(' | '); } else tech = rest.slice(1).join(' | ');
+      tech = String(tech || '').replace(/^["«“]+|["»”]+$/g, '').trim();
+      if (!tech || /^[-–—?]+$/.test(tech)) tech = null;
+      items.push({ name: name, muscle: blank ? '' : (mus || cur), rest: rs, tech: tech, line: line });
+    });
+    return { items: items, bad: bad };
+  };
+  /* qué haría el texto con tu biblioteca, sin tocar nada todavía */
+  function exlPlan(items, all) {
+    var ex = {}, hist = {}, hid = getExLibHidden(), imp = {}, keep = {}, ops = [], bad = [], seen = {};
+    _exLibMuscles().forEach(function (m) { getExListFor(m).forEach(function (n) { var k = _fgKey(n); (ex[k] = ex[k] || []).push({ n: n, m: m }); }); });
+    libAll().forEach(function (x) { if (x.hist) hist[_fgKey(x.name)] = x.name; });
+    /* el mismo ejercicio dos veces en el texto: vale el último */
+    var list = [];
+    items.forEach(function (it) {
+      var k = _fgKey(it.name), es = ex[k] || [], m2 = it.muscle || (es[0] ? es[0].m : '');
+      if (!m2) { bad.push({ line: it.line, name: it.name, why: 'falta el músculo' }); return; }
+      var id = k + '|' + m2; if (seen[id] !== undefined) list[seen[id]] = null; seen[id] = list.length;
+      list.push({ it: it, k: k, es: es, to: m2, any: !it.muscle });
+    });
+    list = list.filter(Boolean);
+    list.forEach(function (x) { imp[x.k + '|' + x.to] = 1; });
+    list.forEach(function (x) {
+      var it = x.it, es = x.es, match = es.filter(function (e) { return e.m === x.to; })[0], from = null;
+      if (x.any) es.forEach(function (e) { keep[x.k + '|' + e.m] = 1; });
+      if (!match && es.length && !es.some(function (e) { return imp[x.k + '|' + e.m]; })) from = es[0];
+      var o = { kind: 'add', it: it, to: x.to, from: from ? from.m : null, what: [] };
+      if (match || from) { o.name = (match || from).n; o.kind = 'upd'; if (from) o.what.push('músculo'); }
+      else {
+        var fac = (EX_LIB[x.to] || []).filter(function (n) { return _fgKey(n) === x.k; })[0];
+        o.name = fac || (es[0] ? es[0].n : hist[x.k] || it.name.replace(/\s+/g, ' ').trim());
+        if (fac && (hid[x.to] || []).indexOf(fac) >= 0) o.unhide = true;
+      }
+      keep[x.k + '|' + x.to] = 1;
+      if (it.rest !== null && it.rest !== exRestSec(o.name, x.to, 0)) { o.rest = it.rest; if (o.kind === 'upd') o.what.push('descanso'); }
+      if (it.tech !== null && oneLine(it.tech) !== oneLine(exTechInfo(o.name, '').note || '')) { o.tech = oneLine(it.tech); if (o.kind === 'upd') o.what.push('técnica'); }
+      if (o.kind === 'upd' && !o.what.length) o.kind = 'same';
+      ops.push(o);
+    });
+    var removes = [];
+    if (all) Object.keys(ex).forEach(function (k) { ex[k].forEach(function (e) { if (!keep[k + '|' + e.m] && !ops.some(function (o) { return o.from === e.m && o.name === e.n; })) removes.push(e); }); });
+    removes.sort(function (a, b) { return B.cmpEs(a.n, b.n); });
+    return { ops: ops, bad: bad, removes: removes };
+  }
+  function exlApply(P, all) {
+    var M = getExMeta(), mch = false;
+    P.ops.forEach(function (o) {
+      if (o.kind === 'add') {
+        if (o.unhide) { var hd = getExLibHidden(); hd[o.to] = (hd[o.to] || []).filter(function (n) { return n !== o.name; }); if (!hd[o.to].length) delete hd[o.to]; S.set('exLibHidden', hd); }
+        else _addLibExFor(o.to, o.name);
+      } else if (o.from && o.from !== o.to) moveEx(o.name, o.from, o.to);
+      if (o.rest === undefined && o.tech === undefined) return;
+      var k = exMetaKey(o.name), m = M[k] ? M[k] : {};
+      if (o.rest !== undefined) m.rest = o.rest;
+      if (o.tech !== undefined) { var fac = oneLine((_EXB[exKey(o.name)] || {}).note || ''); if (fac && o.tech === fac) delete m.note; else m.note = o.tech; }
+      m.t = Date.now(); if (Object.keys(m).length > 1) M[k] = m; else delete M[k]; mch = true;
+    });
+    if (mch) S.set('exMeta', M);
+    if (all) P.removes.forEach(function (e) { libRemove(e.n, e.m); });
+  }
+  B.openExLibExport = function () {
+    var txt = B.exLibPrompt(), file = 'brunt-ejercicios-' + today() + '.txt';
+    var s = B.sheet({ title: 'Ejercicios para ChatGPT', body: h('div',
+      h('p.t-sub.dim', { style: { margin: '0 .2rem .8rem', lineHeight: '1.4' } }, 'Pégalo en ChatGPT y pídele lo que quieras: ejercicios nuevos, mejor técnica o descansos. Ya le dice cómo responder para que lo importes tal cual.'),
+      h('div.btn-row', { style: { marginBottom: '.6rem' } },
+        h('button.btn.primary', { type: 'button', onclick: function () { B.shareTxt('Ejercicios para ChatGPT', txt, file); } }, I('share'), 'Compartir'),
+        h('button.btn', { type: 'button', onclick: function () { B.copy(txt); } }, I('copy'), 'Copiar')),
+      h('button.btn.block', { type: 'button', style: { marginBottom: '.9rem' }, onclick: function () { B.openExLibImport(); } }, I('upload'), 'Importar la respuesta'),
+      h('pre.txt-prev', txt)) });
+    return s;
+  };
+  B.openExLibImport = function (pre) {
+    var ta = h('textarea.input', { rows: 7, placeholder: 'Pega aquí la respuesta de ChatGPT', spellcheck: 'false', autocapitalize: 'off', 'aria-label': 'Respuesta de ChatGPT' });
+    if (typeof pre === 'string') ta.value = pre;
+    var prev = h('div'), P = null, all = false, done = false;
+    var allRow = B.switchRow('Reemplazar toda mi biblioteca', false, function (v) { all = v; analyze(); }, 'Lo que no venga en el texto deja de salir al elegir ejercicio. Tu historial y tus rutinas no cambian.');
+    var goBtn = h('button.btn.primary.block', { type: 'button', disabled: true, onclick: doIt }, 'Importar');
+    function cnt(k) { return P ? P.ops.filter(function (o) { return o.kind === k; }).length : 0; }
+    function sub(o) {
+      var r = o.rest !== undefined ? o.rest : exRestSec(o.name, o.to, 0), t = o.tech !== undefined ? o.tech : (exTechInfo(o.name, '').note || '');
+      return mLabel(o.to) + (o.from && o.from !== o.to ? ' (antes ' + mLabel(o.from) + ')' : '') + ' · descanso ' + fmtRest(r) + (t ? ' · ' + t.slice(0, 80) + (t.length > 80 ? '…' : '') : '');
+    }
+    function analyze() {
+      prev.innerHTML = ''; P = null; goBtn.disabled = true; goBtn.textContent = 'Importar';
+      if (!ta.value.trim()) return;
+      var R = B.parseExLib(ta.value); P = exlPlan(R.items, all);
+      var bad = R.bad.concat(P.bad), nA = cnt('add'), nU = cnt('upd'), nS = cnt('same'), nR = all ? P.removes.length : 0;
+      if (!nA && !nU && !nR) prev.appendChild(h('div.banner' + (nS ? '.blue' : '.red'), nS ? 'Todo lo que pegaste ya está igual en tu biblioteca.' : 'No encontré ejercicios. Cada renglón: Nombre | Músculo | Descanso | Técnica.'));
+      else {
+        prev.appendChild(h('div.banner.blue', [nA ? nA + (nA === 1 ? ' nuevo' : ' nuevos') : '', nU ? nU + (nU === 1 ? ' se actualiza' : ' se actualizan') : '', nS ? nS + ' sin cambios' : '', nR ? nR + (nR === 1 ? ' se quita' : ' se quitan') : ''].filter(Boolean).join(' · ')));
+        var show = P.ops.filter(function (o) { return o.kind !== 'same'; });
+        if (show.length) prev.appendChild(h('div.group', show.slice(0, 60).map(function (o) {
+          return h('div.row', h('div.main', h('div.ttl', o.name, h('span.tag' + (o.kind === 'add' ? '.green' : '.blue'), { style: { marginLeft: '.4rem' } }, o.kind === 'add' ? 'nuevo' : 'cambia ' + o.what.join(', '))), h('div.sub', sub(o))));
+        })));
+        if (show.length > 60) prev.appendChild(h('p.t-foot.dim', { style: { margin: '-.4rem .3rem .8rem' } }, 'Y ' + (show.length - 60) + ' más.'));
+        if (nR) prev.appendChild(h('div.banner', h('b', 'Dejan de salir (' + nR + '): '), P.removes.slice(0, 25).map(function (e) { return e.n; }).join(', ') + (nR > 25 ? '…' : '') + '.'));
+        goBtn.disabled = false;
+        goBtn.textContent = nR && !nA && !nU ? 'Quitar ' + nR : 'Importar' + (nA + nU ? ' ' + (nA + nU) + (nA + nU === 1 ? ' ejercicio' : ' ejercicios') : '');
+      }
+      if (bad.length) prev.appendChild(h('div.banner.red', 'No entendí ' + bad.length + (bad.length === 1 ? ' renglón' : ' renglones') + ' (no se importa' + (bad.length === 1 ? '' : 'n') + '): ' + bad.slice(0, 4).map(function (b) { var n = b.name || b.line; return '«' + n.slice(0, 40) + (n.length > 40 ? '…' : '') + '»: ' + b.why; }).join(' · ') + (bad.length > 4 ? '…' : '') + '.'));
+    }
+    function doIt() {
+      if (!P) return;
+      var nA = cnt('add'), nU = cnt('upd'), nR = all ? P.removes.length : 0, plan = P, rep = all;
+      var msg = 'Biblioteca: ' + [nA ? nA + (nA === 1 ? ' nuevo' : ' nuevos') : '', nU ? nU + (nU === 1 ? ' actualizado' : ' actualizados') : '', nR ? nR + (nR === 1 ? ' quitado' : ' quitados') : ''].filter(Boolean).join(' · ');
+      function run() { B.undoable(msg, ['exLibCustom', 'exLibHidden', 'exMeta', 'routines', 'activeSession'], function () { exlApply(plan, rep); }); done = true; sh.close(); }
+      if (nR) B.confirm({ title: 'Reemplazar tu biblioteca', msg: nR + (nR === 1 ? ' ejercicio deja' : ' ejercicios dejan') + ' de salir al elegir ejercicio (los de fábrica se pueden restaurar). Tu historial y tus rutinas no cambian.', ok: 'Reemplazar', danger: true }).then(function (ok) { if (ok) run(); });
+      else run();
+    }
+    var t = 0; ta.addEventListener('input', function () { clearTimeout(t); t = setTimeout(analyze, 250); });
+    var paste = navigator.clipboard && navigator.clipboard.readText ? h('button.btn', { type: 'button', onclick: function () { navigator.clipboard.readText().then(function (x) { ta.value = x; analyze(); }, function () { B.toast('Mantén presionado el cuadro y toca Pegar', { ms: 3000 }); }); } }, I('copy'), 'Pegar') : null;
+    var sh = B.sheet({ title: 'Importar ejercicios', left: { label: 'Cancelar' }, right: null, foot: goBtn,
+      guard: function () { return !done && !!ta.value.trim(); }, guardMsg: 'Lo que pegaste todavía no se importa.',
+      body: h('div',
+        h('p.t-sub.dim', { style: { margin: '0 .2rem .8rem', lineHeight: '1.4' } }, 'Un ejercicio por renglón: Nombre | Músculo | Descanso | Técnica. Los que ya tienes se actualizan con lo que traiga el texto; los demás se agregan.'),
+        h('div.btn-row', { style: { marginBottom: '.7rem' } }, paste, h('button.btn', { type: 'button', onclick: function () { B.copy(B.exLibPrompt()); } }, I('copy'), 'Prompt')),
+        h('label.field', ta), allRow, prev) });
+    if (ta.value) analyze();
+    return sh;
+  };
+
   /* ── biblioteca de ejercicios ── */
   B.openExLib = function () {
     var q = '', list = h('div');
@@ -5483,7 +5682,13 @@ var B = window.B || (window.B = {});
     var t = 0; search.addEventListener('input', function () { q = search.value; clearTimeout(t); t = setTimeout(paint, 90); });
     var sh = null, off = null;
     sh = B.sheet({ title: 'Ejercicios', onClose: function () { if (off) off(); }, body: h('div', search, h('div', { style: { height: '.6rem' } }),
-      h('button.btn.block', { type: 'button', onclick: function () { B.exSheet('', '', paint); } }, I('plus'), 'Nuevo ejercicio'), list) });
+      h('div.btn-row',
+        h('button.btn', { type: 'button', onclick: function () { B.exSheet('', '', paint); } }, I('plus'), 'Nuevo'),
+        h('button.btn', { type: 'button', onclick: function () {
+          B.menu('ChatGPT', [
+            { label: 'Exportar para ChatGPT', icon: 'share', sub: 'Tu biblioteca con descanso y técnica, y cómo responder', onClick: function () { B.openExLibExport(); } },
+            { label: 'Importar de ChatGPT', icon: 'upload', sub: 'Agrega ejercicios o reemplaza su descanso y técnica', onClick: function () { B.openExLibImport(); } }]);
+        } }, I('sparkle'), 'ChatGPT')), list) });
     paint();
     /* al deshacer desde el aviso, la lista también se pone al día */
     off = S.on(function (type, k) { if (!sh.closed && type === 'change' && /^exLib|^exMeta|^exNotes/.test(k)) { clearTimeout(t); t = setTimeout(paint, 60); } });
@@ -8499,6 +8704,7 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
     var s = B.unflatten(t), low = s.toLowerCase();
     if (/^\s*#*\s*registro\s+brunt\b/im.test(s)) return 'eaten';
     if (/^\s*#*\s*alimentos\s+olympia\b/im.test(s)) return 'foods';
+    if (/^\s*#*\s*ejercicios\s+brunt\b/im.test(s)) return 'exlib';
     if (/^\s*#*\s*(rutinas?\s+olympia\b|rutina\s*\d*\s*[:\-–—.])/im.test(s)) return 'routine';
     if (/plan\s+olympia/i.test(s)) return 'plan';
     var na = null; try { na = parseNaBulk(s); } catch (e) {}
@@ -8506,6 +8712,12 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
     var m = null; try { m = parseMealImport(s); } catch (e) {}
     var hasMeal = /^\s*#+\s*(desayuno|almuerzo|cena|snack|merienda|comida|pre[\s-]*entreno|post[\s-]*entreno)/im.test(s) || /^\s*(desayuno|almuerzo|cena|snack|merienda|pre[\s-]*entreno|post[\s-]*entreno)\s*[:\-–—]?\s*$/im.test(s);
     if (m && m.meals && m.meals.length && hasMeal) return 'plan';
+    /* sin encabezado: renglones «Nombre | Músculo | 90 | técnica en frases» son ejercicios para la biblioteca, no una rutina */
+    var bar = s.split('\n').filter(function (l) { return l.indexOf('|') >= 0 && !/^[\s|:-]+$/.test(l); });
+    if (bar.length) { try {
+      var px = B.parseExLib(s), good = px.items.filter(function (x) { return x.muscle && typeof x.rest === 'number' && x.tech && /[a-z]/i.test(x.tech) && x.tech.split(/\s+/).length >= 4; }).length;
+      if (good >= Math.max(1, bar.length * 0.6)) return 'exlib';
+    } catch (e) {} }
     var rt = null; try { rt = parseRtnImport(s); } catch (e) {}
     var fd = null; try { fd = parseFoodImport(s); } catch (e) {}
     if (rt && rt.routines.length && (!fd || !fd.items.length || /\b(series|reps|sets)\b/i.test(low))) return 'routine';
@@ -8513,12 +8725,13 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
     if (m && m.meals && m.meals.length) return 'plan';
     return null;
   };
-  var KIND = { eaten: 'Lo que comiste (se suma a tu día)', plan: 'Plan de comidas (reemplaza el del día)', foods: 'Alimentos para tu biblioteca', routine: 'Rutinas', sodium: 'Sodio de tus alimentos' };
+  var KIND = { eaten: 'Lo que comiste (se suma a tu día)', plan: 'Plan de comidas (reemplaza el del día)', foods: 'Alimentos para tu biblioteca', routine: 'Rutinas', exlib: 'Ejercicios para tu biblioteca', sodium: 'Sodio de tus alimentos' };
   function go(kind, text) {
     if (kind === 'eaten') B.openAdd(B.nutriDate || today(), null, { mode: 'gpt', text: text });
     else if (kind === 'plan') B.openImport(B.nutriDate || today(), text);
     else if (kind === 'foods') B.openFoodImport(text);
     else if (kind === 'routine') B.openRtnImport(text);
+    else if (kind === 'exlib') B.openExLibImport(text);
     else if (kind === 'sodium') B.naImport(text);
   }
   B.openPaste = function () {
@@ -8541,6 +8754,7 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
           promptRow('Plan de 7 días', 'Un menú distinto por día', function () { return _impPromptMulti(7, today()); }),
           promptRow('Alimentos', 'Para agregar a tu biblioteca', function () { return FOOD_IMP_PROMPT; }),
           promptRow('Rutina', 'Con tu fase y tus ejercicios', function () { return rtnPrompt(); }),
+          promptRow('Biblioteca de ejercicios', 'Nombre, músculo, descanso y técnica', function () { return B.exLibPrompt(); }),
           promptRow('Sodio pendiente', 'Tus alimentos sin sodio confirmado', function () { return naPendTxt(); }))) });
   };
   function promptRow(t, sub, fn) { return h('button.row', { type: 'button', onclick: function () { B.copy(fn()); } }, h('div.main', h('div.ttl', t), h('div.sub', sub)), h('span.val', { style: { color: 'var(--accent)' } }, I('copy'))); }
@@ -8583,7 +8797,7 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
           rangeSheet('Progreso en el gym', GX_OPTS, 30, function (d) { if (!_gxSess(_gxRange(d)).length) { B.toast('No hay sesiones en ese rango'); return null; } return { text: gymProgressTxt(d), file: 'progreso-gym-' + today() + '.txt' }; });
         }),
         shareRow('list', '#0a84ff', 'Rutinas vigentes', 'Las de tu fase actual', function () { if (!_rxRoutines().length) { B.toast('No tienes rutinas vigentes en tu fase actual'); return; } out('Rutinas activas', routinesTxt(), 'olympia-rutinas-' + today() + '.txt'); }),
-        shareRow('box', '#0a84ff', 'Biblioteca de ejercicios', 'Por músculo', function () { out('Biblioteca de ejercicios', exLibTxt(), 'olympia-ejercicios-' + today() + '.txt'); }),
+        shareRow('box', '#0a84ff', 'Biblioteca de ejercicios', 'Con descanso y técnica; la respuesta se importa', function () { B.openExLibExport(); }),
         shareRow('scale', '#ff453a', 'Pesajes', 'Con tendencia y ritmo', function () { var t = weightsTxt(); if (!t) { B.toast('Todavía no tienes pesajes'); return; } out('Pesajes', t, 'pesajes-' + today() + '.txt'); })),
       h('div.sec', 'Suplementos'),
       h('div.group',
