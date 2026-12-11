@@ -1,38 +1,25 @@
-/* Brunt · service worker: la app abre al instante y sin internet con la copia guardada; las versiones nuevas se bajan en segundo plano. */
-var CACHE = 'brunt-1.1';
-var FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable.png'];
-/* el lector de PDF se guarda aparte: si faltara en el servidor, la app igual se instala */
-var EXTRA = ['./vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs'];
-self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES).then(function () { return Promise.all(EXTRA.map(function (u) { return c.add(u).catch(function () {}); })); }); }).then(function () { return self.skipWaiting(); })); });
-self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('brunt-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
-});
-/* compara la copia guardada con la del servidor; si cambió, la guarda y avisa a la app */
-function check(req, cached) {
-  var net = fetch(req || './index.html', { cache: 'no-cache' }).then(function (r) { return { r: r, cp: r && r.ok ? r.clone() : null }; });
-  var upd = net.then(function (x) {
-    if (!x.cp) return;
-    return Promise.all([x.cp.text(), cached ? cached.clone().text() : Promise.resolve('')]).then(function (t) {
-      if (!t[0] || t[0] === t[1] || t[0].indexOf('<html') < 0) return;
-      return caches.open(CACHE).then(function (c) { return c.put('./index.html', new Response(t[0], { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); }).then(function () {
-        if (!cached) return;
-        return self.clients.matchAll({ type: 'window' }).then(function (cs) { cs.forEach(function (c) { c.postMessage({ type: 'brunt-update' }); }); });
-      });
-    });
-  }).catch(function () {});
-  return { net: net, upd: upd };
-}
-self.addEventListener('message', function (e) {
-  if (e.data === 'brunt-check') e.waitUntil(caches.match('./index.html').then(function (cached) { return check(null, cached).upd; }));
-});
-self.addEventListener('fetch', function (e) {
-  var req = e.request; if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  if (req.mode === 'navigate') {
-    /* abre al instante con la copia guardada; la versión nueva se baja en segundo plano y la app avisa para recargar */
-    var p = caches.match('./index.html').then(function (cached) { return { cached: cached, c: check(req, cached) }; });
-    e.respondWith(p.then(function (o) { return o.cached || o.c.net.then(function (x) { return x.r; }, function () { return Response.error(); }); }));
-    e.waitUntil(p.then(function (o) { return o.c.upd; }));
-    return;
-  }
-  e.respondWith(caches.match(req).then(function (r) { return r || fetch(req).then(function (n) { if (n && n.ok) { var cp = n.clone(); caches.open(CACHE).then(function (c) { c.put(req, cp); }); } return n; }); }));
+// Van Brunt's — service worker: la app funciona sin internet y se actualiza sola al abrirla con conexión.
+const CACHE='vanbrunts-v4.0';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{})); });
+self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!=='bf-share').map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
+self.addEventListener('fetch',e=>{
+  const req=e.request, url=new URL(req.url);
+  // Recibir un PDF compartido desde otra app (Android: Compartir → Van Brunt's)
+  if(req.method==='POST'&&url.pathname.endsWith('/compartir')){
+    e.respondWith((async()=>{ try{ const fd=await req.formData(); const f=fd.get('file')||fd.getAll('file')[0];
+      if(f&&f.size){ const c=await caches.open('bf-share'); await c.put(new URL('shared-file',self.registration.scope).href,new Response(f,{headers:{'Content-Type':f.type||'application/pdf','X-Name':encodeURIComponent(f.name||'rutina.pdf')}})); } }catch(err){}
+      return Response.redirect(new URL('./?compartido=1',self.registration.scope).href,303); })()); return; }
+  if(req.method!=='GET') return;
+  // Páginas: primero internet (para recibir actualizaciones), si no hay, la copia guardada
+  // Con señal débil (gimnasio): si internet tarda más de 3.5 s se abre la copia guardada y la nueva queda lista para la próxima vez
+  const ok=r=>r&&!r.redirected&&(r.ok&&r.type==='basic'||r.type==='cors'&&r.ok||r.type==='opaque');
+  if(req.mode==='navigate'){ const net=fetch(req);
+    e.waitUntil(net.then(r=>{ if(ok(r)){ const cp=r.clone(); return caches.open(CACHE).then(c=>c.put('./index.html',cp)); } }).catch(()=>{}));
+    const cached=()=>caches.match('./index.html').then(r=>r||caches.match('./'));
+    e.respondWith(Promise.race([net.catch(()=>null), new Promise(res=>setTimeout(()=>res(null),3500))]).then(r=>r||cached().then(c=>c||net))); return; }
+  // Librerías (lector de PDF, QR) y fuentes: se guardan para usarlas sin internet
+  if(/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/.test(url.hostname)||url.origin===location.origin){ const net=fetch(req);
+    e.waitUntil(net.then(r=>{ if(ok(r)){ const cp=r.clone(); return caches.open(CACHE).then(c=>c.put(req,cp)); } }).catch(()=>{}));
+    e.respondWith(caches.match(req).then(hit=>hit||net)); }
 });
