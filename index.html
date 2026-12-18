@@ -567,6 +567,79 @@ button.row[disabled] { opacity: .4; }
 .tile-t { font-weight: 600; font-size: .98rem; overflow-wrap: anywhere; }
 .tile-s { font-size: .78rem; color: var(--label-2); overflow-wrap: anywhere; }
 
+/* ── 1.11 · Hoy como centro de control: tarjetas compactas, dos columnas donde cabe, detalle a un toque ── */
+.hy-top { display: flex; align-items: baseline; gap: .6rem; margin: .1rem .15rem .6rem; }
+.hy-top h1 { margin: 0; font-size: 1.7rem; line-height: 1.15; font-weight: 700; letter-spacing: -.022em; }
+.hy-top span { font-size: .85rem; color: var(--label-2); font-weight: 500; }
+.hoy .card { padding: .8rem .9rem; margin-bottom: .6rem; }
+.hy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: .6rem; }
+.hy-grid > .card { margin: 0; min-width: 0; display: flex; flex-direction: column; }
+.hy-grid > .card:only-child { grid-column: 1 / -1; }
+.hy-grid > .card > .btn, .hy-grid > .card > .hy-w3 { margin-top: auto; }
+.hy-h { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; min-width: 0; }
+.hy-k { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; font-weight: 600; color: var(--label-2); letter-spacing: 0; white-space: nowrap; }
+.hy-k svg { width: 1rem; height: 1rem; flex: none; }
+.hy-h > svg.chev, .hy-go svg, .hy-more svg { width: .95rem; height: .95rem; color: var(--label-3); flex: none; }
+.hy-more { display: inline-flex; align-items: center; gap: .15rem; font-size: .82rem; color: var(--label-2); white-space: nowrap; }
+.hy-more b { color: var(--label); font-weight: 600; }
+.hy-btn { min-height: 2.5rem; display: inline-flex; align-items: center; margin: -.65rem -.3rem -.65rem 0; padding: .4rem .3rem .4rem .8rem; }
+.hy-big { font-size: 1.6rem; line-height: 1.15; font-weight: 700; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.hy-big.xl { font-size: 2.05rem; line-height: 1.05; }
+.hy-lbl { color: var(--label-2); font-weight: 600; font-size: .88rem; }
+.hy-u { font-size: .82rem; color: var(--label-2); font-weight: 600; margin-left: .25rem; }
+.hy-s { font-size: .78rem; color: var(--label-2); margin-top: .2rem; line-height: 1.3; }
+.hy-ok { color: var(--green); font-weight: 700; font-size: .9rem; }
+.ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.hy-tap { display: block; width: 100%; text-align: left; color: inherit; min-width: 0; border-radius: .5rem; transition: opacity .1s ease-out; }
+.hy-tap:active { opacity: .6; }
+.hy-grid .hy-tap { margin-bottom: .6rem; }
+.hy-nutri .track.kc { height: .55rem; margin-top: .45rem; }
+.hy-mac { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-top: .7rem; padding-top: .65rem; border-top: .5px solid var(--sep); }
+.hy-m { min-width: 0; }
+.hy-m .nm { display: flex; align-items: center; gap: .32rem; font-size: .76rem; font-weight: 600; color: var(--label-2); }
+.hy-m .nm i { width: .5rem; height: .5rem; border-radius: 50%; flex: none; }
+.hy-m .val { font-size: .84rem; color: var(--label-2); font-variant-numeric: tabular-nums; margin: .12rem 0 .32rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hy-m .val b { color: var(--label); font-weight: 700; font-size: 1rem; }
+.hy-m .track { height: .4rem; }
+.hy-m .st { font-size: .72rem; color: var(--label-2); margin-top: .28rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hy-m .st .ok { color: var(--green); font-weight: 600; }
+.hy-m .st .over { color: var(--orange); font-weight: 600; }
+.hy-w3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; }
+.hy-w3 .btn { padding: .35rem .1rem; font-size: .84rem; min-height: 2.4rem; min-width: 0; }
+.hoy .btn.small.block { min-height: 2.4rem; }
+.rd-sec { display: flex; align-items: center; gap: .4rem; font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--label-2); margin: .45rem 0 .05rem; }
+.rd-sec i { width: .45rem; height: .45rem; border-radius: 50%; flex: none; }
+.rd-sec .num { color: var(--label-3); }
+.rd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .7rem; }
+.rd-it { display: flex; align-items: center; gap: .55rem; min-height: 2.75rem; min-width: 0; }
+.rd-it .check { position: relative; width: 1.55rem; height: 1.55rem; }
+.rd-it .check::after { content: ''; position: absolute; inset: -.6rem -.3rem -.6rem -.6rem; }
+.rd-n { flex: 1; min-width: 0; min-height: 2.75rem; text-align: left; font-size: .92rem; color: var(--label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-it.on .rd-n { color: var(--label-2); }
+.hy-vs { display: flex; align-items: baseline; gap: .9rem; font-size: .84rem; color: var(--label-2); flex-wrap: wrap; }
+.hy-vs b { color: var(--label); font-weight: 700; font-size: 1.05rem; }
+.hy-vs .r { margin-left: auto; }
+.hy-strip { display: flex; gap: 3px; margin-top: .5rem; }
+.hy-strip i { flex: 1; height: .45rem; border-radius: .22rem; min-width: 0; }
+.hy-dn { transform: rotate(90deg); transition: transform .2s ease; }
+.card.open .hy-dn { transform: rotate(-90deg); }
+.hy-vol { margin-top: .8rem; padding-top: .75rem; border-top: .5px solid var(--sep); }
+.hy-vol .vol { gap: .5rem; }
+.vol-row.cardio { margin-top: .6rem; padding-top: .6rem; border-top: .5px solid var(--sep); }
+.hy-vol .legend { margin-top: .7rem; }
+.hy-fin { display: flex; align-items: center; gap: .5rem; padding-top: .55rem !important; padding-bottom: .55rem !important; }
+.hy-fin .hy-tap { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 2.4rem; }
+.hy-amt { font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hy-fin .icon-btn { width: 2.5rem; height: 2.5rem; flex: none; }
+.hy-go { width: 2.5rem; height: 2.5rem; margin-left: -.5rem; display: grid; place-items: center; flex: none; margin-right: -.3rem; }
+.hy-act { display: flex !important; align-items: center; gap: .6rem; padding-top: .6rem !important; padding-bottom: .6rem !important; }
+.hy-act .hy-k { color: var(--green); }
+.hy-act .ell { flex: 1; font-size: .9rem; font-weight: 600; }
+.hy-bk { display: flex !important; align-items: center; justify-content: space-between; gap: .6rem; font-size: .82rem; min-height: 2.6rem; padding-top: .6rem !important; padding-bottom: .6rem !important; }
+.hy-bk svg { width: .95rem; height: .95rem; flex: none; opacity: .7; }
+@media (max-width: 350px) { .hy-big { font-size: 1.4rem; } .hy-big.xl { font-size: 1.8rem; } .hy-mac { gap: .5rem; } .hy-w3 .btn { font-size: .78rem; } }
+@media (min-width: 700px) { .rd-grid { grid-template-columns: repeat(3, 1fr); } .hy-m .val b { font-size: 1.1rem; } }
+
 </style>
 </head>
 <body>
@@ -3089,7 +3162,7 @@ var B = window.B || (window.B = {});
    Tus datos de Olympia se guardan con las mismas llaves y la misma forma: nada se convierte ni se pierde.
    Reglas nuevas: la meta del día sale solo de los gramos de tu fase y nada se borra solo. */
 (function () {
-  B.VERSION = '1.10';
+  B.VERSION = '1.11';
   B.screens = B.screens || {};
   B.pages = B.pages || {};
   var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -5725,61 +5798,153 @@ var B = window.B || (window.B = {});
   var wShown = 10;
   var h = B.h, I = B.icon;
 
+  /* ── Hoy (1.11): centro de control. Todo a un vistazo, el detalle a un toque. Sin tarjeta de entreno (tiene su pestaña);
+     solo queda una franja para volver a un entreno que dejaste en curso. ── */
+  var volOpen = false, finShow = false;
+  document.addEventListener('visibilitychange', function () { if (document.hidden && finShow) { finShow = false; if (B.tab === 'hoy' && B.current() === 'hoy') { try { B.refresh(); } catch (e) {} } } });
+  function kHead(icon, label, right) { return h('div.hy-h', h('span.hy-k', icon ? I(icon, '') : null, label), right || null); }
+  function chev() { return I('chev', 'chev'); }
+
+  function nutriCard(t) {
+    var g = B.goal(t), e = dayTotals(t), pt = B.planTot(t), rem = g.kcal - e.k, tol = Math.max(20, g.kcal * 0.02);
+    var num, lbl, col = null;
+    if (g.kcal <= 0) { num = B.kc(e.k); lbl = 'kcal comidas · sin meta'; }
+    else if (Math.abs(rem) <= tol) { num = '✓'; lbl = 'en tu meta de calorías'; col = 'var(--green)'; }
+    else if (rem > 0) { num = B.kc(rem); lbl = 'kcal te faltan'; }
+    else { num = '+' + B.kc(-rem); lbl = 'kcal sobre tu meta'; col = 'var(--orange)'; }
+    var pct = g.kcal > 0 ? Math.min(1, e.k / g.kcal) : 0, ppct = g.kcal > 0 && pt ? Math.min(1, pt.k / g.kcal) : 0;
+    function mac(name, color, eaten, goal, planned) {
+      var p = goal > 0 ? Math.min(1, eaten / goal) : 0, pp = goal > 0 && planned ? Math.min(1, planned / goal) : 0, d = goal - eaten;
+      var st = goal <= 0 ? h('span', 'sin meta') : Math.abs(d) <= 1 ? h('span.ok', '✓ en meta') : d > 0 ? h('span', 'faltan ' + B.n(d, 1)) : h('span.over', '+' + B.n(-d, 1) + ' g');
+      return h('div.hy-m', h('div.nm', h('i', { style: { background: color } }), name),
+        h('div.val', h('b.num', B.n(eaten, 1)), ' / ' + B.n(goal, 1) + ' g'),
+        h('div.track', { role: 'progressbar', 'aria-label': name, 'aria-valuemin': '0', 'aria-valuemax': String(goal), 'aria-valuenow': String(Math.round(eaten)) },
+          pp > p ? h('div.plan', { style: { width: (pp * 100) + '%', background: color } }) : null, h('div.fill', { style: { width: (p * 100) + '%', background: color } })),
+        h('div.st', st));
+    }
+    return h('button.card.tap.hy-nutri', { type: 'button', 'aria-label': 'Abrir nutrición', onclick: function () { B.nutriDate = t; B.go('nutri'); } },
+      h('div.hy-h', { style: { alignItems: 'baseline', marginBottom: '.15rem' } },
+        h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '.45rem', flexWrap: 'wrap', minWidth: '0' } }, h('span.hy-big.xl', { style: col ? { color: col } : null }, num), h('span.hy-lbl', lbl)),
+        h('span.hy-more', 'Nutrición', chev())),
+      h('div.track.kc', { role: 'progressbar', 'aria-label': 'Calorías', 'aria-valuemin': '0', 'aria-valuemax': String(g.kcal), 'aria-valuenow': String(Math.round(e.k)) },
+        ppct > pct ? h('div.plan', { style: { width: (ppct * 100) + '%', background: 'var(--mk)' } }) : null, h('div.fill', { style: { width: (pct * 100) + '%', background: rem < -tol ? 'var(--orange)' : 'var(--mk)' } })),
+      h('div.hy-s.num', B.kc(e.k) + ' de ' + B.kc(g.kcal) + ' kcal' + (pt ? ' · planeado ' + B.kc(pt.k) : '')),
+      h('div.hy-mac', mac('Proteína', 'var(--mp)', e.p, g.p, pt && pt.p), mac('Carbos', 'var(--mc)', e.c, g.c, pt && pt.c), mac('Grasa', 'var(--mg)', e.f, g.f, pt && pt.f)));
+  }
+
+  function weightCard(t) {
+    var lw = B.latestW(), a7 = B.avgW(t, 7);
+    return h('div.card',
+      h('button.hy-tap', { type: 'button', 'aria-label': 'Abrir progreso', onclick: function () { B.go('prog'); } },
+        kHead('scale', 'Peso', chev()),
+        lw ? h('div', h('span.hy-big', _wTxt(lw.peso)), h('span.hy-u', 'kg')) : h('div.hy-big.dim', '—'),
+        h('div.hy-s', lw ? (a7 ? 'Prom. 7 días ' + B.n(a7, 2) + ' · ' : '') + B.drel(lw.fecha) : 'Aún no hay pesajes')),
+      h('button.btn.small.block' + (lw && lw.fecha === t ? '' : '.tinted'), { type: 'button', onclick: function () { B.openWeigh(); } }, I('plus'), lw ? 'Pesaje' : 'Registrar peso'));
+  }
+  function waterCard(t) {
+    var ml = B.water(t), goal = B.waterGoal(), pct = Math.min(1, ml / goal);
+    function add(n) { var before = B.water(t); B.setWater(t, before + n); B.refresh(); B.toast('+' + n + ' ml de agua', { undo: function () { B.setWater(t, before); B.refresh(); } }); }
+    return h('div.card',
+      h('button.hy-tap', { type: 'button', 'aria-label': 'Escribir el agua de hoy', onclick: function () { B.openWaterEdit(t); } },
+        kHead('drop', 'Agua', ml >= goal ? h('span.hy-ok', '✓') : null),
+        h('div', h('span.hy-big', B.n(ml, 0)), h('span.hy-u', '/ ' + B.n(goal, 0) + ' ml')),
+        h('div.pbar', { style: { marginTop: '.45rem' }, role: 'progressbar', 'aria-label': 'Agua', 'aria-valuemin': '0', 'aria-valuemax': String(goal), 'aria-valuenow': String(ml) }, h('i', { style: { width: (pct * 100) + '%' } }))),
+      h('div.hy-w3',
+        h('button.btn.small', { type: 'button', 'aria-label': 'Sumar 250 mililitros', onclick: function () { add(250); } }, '+250'),
+        h('button.btn.small', { type: 'button', 'aria-label': 'Sumar 500 mililitros', onclick: function () { add(500); } }, '+500'),
+        h('button.btn.small', { type: 'button', 'aria-label': 'Otra cantidad', onclick: function () { B.openWaterEdit(t); } }, 'Otra')));
+  }
+
+  /* registro diario: lo que toca hoy, separado en suplementos y medicamentos; casilla y nombre, lo demás en su ficha */
+  function dailyCard(t) {
+    var sd = B.suppToday(), act = sd.due.length + sd.rest.length;
+    if (!act) return null;
+    var cnt = h('span.hy-more');
+    function paint() { var dn = sd.due.filter(function (x) { return x.on; }).length; cnt.innerHTML = ''; cnt.appendChild(h('b.num', { style: dn === sd.due.length && dn ? { color: 'var(--green)' } : null }, dn + ' de ' + sd.due.length)); cnt.appendChild(chev()); }
+    var card = h('div.card', h('div.hy-h', h('span.hy-k', I('pill', ''), 'Registro diario'), h('button.hy-btn', { type: 'button', 'aria-label': 'Abrir suplementos y medicamentos', onclick: function () { B.push('supp'); } }, cnt)));
+    paint();
+    if (!sd.due.length) { card.appendChild(h('div.hy-s', { style: { marginTop: 0 } }, 'Hoy no toca ninguno.')); return card; }
+    var groups = [['supp', 'Suplementos', 'var(--teal)'], ['med', 'Medicamentos', 'var(--purple)']].map(function (gk) { return { k: gk, xs: sd.due.filter(function (x) { return B.suppKind(x.s) === gk[0]; }) }; }).filter(function (gp) { return gp.xs.length; });
+    groups.forEach(function (gp) {
+      card.appendChild(h('div.rd-sec', h('i', { style: { background: gp.k[2] } }), gp.k[1], h('span.num', String(gp.xs.length))));
+      card.appendChild(h('div.rd-grid', gp.xs.map(function (x) { return B.suppMini(x, t, paint); })));
+    });
+    return card;
+  }
+
+  /* volumen de la semana: plegado dice cuántos músculos van en meta y enseña una tira con el color de cada uno; abierto, el desglose y el cardio */
+  function volCard() {
+    B.applyMv();
+    var out = computeWeeklyVolume(), keys = Object.keys(MV).filter(function (k) { return k !== 'Cardio'; });
+    var sts = keys.map(function (k) { return { k: k, n: out[k] || 0, st: B.volState(k, out[k]) }; });
+    var okN = sts.filter(function (x) { return x.st.k >= 3; }).length, pend = sts.length - okN, started = sts.filter(function (x) { return x.n > 0; }).length;
+    var cardio = out.Cardio || 0, ct = MV.Cardio ? MV.Cardio.mav[1] : 0, cOk = ct > 0 && cardio >= ct;
+    var body = h('div.hy-vol' + (volOpen ? '' : '.hide'));
+    function fill() {
+      if (body.firstChild) return;
+      body.appendChild(h('div.vol', sts.map(function (x) { return h('div.vol-row', h('span.n', mLabel(x.k)), h('div.track', h('div.fill', { style: { width: Math.min(100, x.n / x.st.t * 100) + '%', background: x.st.c } })), h('span.v', h('b', String(x.n)), '/' + x.st.t)); })));
+      body.appendChild(h('div.vol-row.cardio', h('span.n', 'Cardio (min)'), h('div.track', { role: 'progressbar', 'aria-label': 'Cardio de la semana', 'aria-valuemin': '0', 'aria-valuemax': String(ct), 'aria-valuenow': String(cardio) }, h('div.fill', { style: { width: (ct ? Math.min(100, cardio / ct * 100) : 0) + '%', background: cOk ? 'var(--green)' : 'var(--teal)' } })), h('span.v', h('b', String(cardio)), ct ? '/' + ct : '')));
+      body.appendChild(h('div.legend', h('span', h('i', { style: { background: 'var(--red)' } }), 'Menos de la mitad'), h('span', h('i', { style: { background: 'var(--yellow)' } }), 'Progresando'), h('span', h('i', { style: { background: 'var(--green)' } }), 'Meta cumplida'), h('span', h('i', { style: { background: 'var(--purple)' } }), 'Sobre meta')));
+      body.appendChild(h('button.btn.small.block', { type: 'button', style: { marginTop: '.7rem' }, onclick: function () { B.openVolGoals(); } }, I('target'), 'Ajustar metas de volumen'));
+    }
+    if (volOpen) fill();
+    var head = h('button.hy-tap', { type: 'button', 'aria-expanded': volOpen ? 'true' : 'false', 'aria-label': 'Volumen de la semana', onclick: function () {
+      volOpen = !volOpen; if (volOpen) fill(); body.classList.toggle('hide', !volOpen); head.setAttribute('aria-expanded', volOpen ? 'true' : 'false'); card.classList.toggle('open', volOpen);
+    } },
+      kHead('prog', 'Volumen de la semana', I('chev', 'chev hy-dn')),
+      h('div.hy-vs', h('span', h('b.num', { style: { color: okN ? 'var(--green)' : null } }, String(okN)), ' en meta'), h('span', h('b.num', String(pend)), pend === 1 ? ' pendiente' : ' pendientes'),
+        h('span.r', h('b.num', { style: { color: cOk ? 'var(--green)' : null } }, String(cardio)), (ct ? '/' + ct : '') + ' min cardio')),
+      h('div.hy-strip', { role: 'img', 'aria-label': okN + ' de ' + sts.length + ' grupos musculares en meta; ' + started + ' con series esta semana' }, sts.map(function (x) { return h('i', { title: mLabel(x.k), style: { background: x.st.k ? x.st.c : 'var(--fill)' } }); })));
+    var card = h('div.card' + (volOpen ? '.open' : ''), head, body);
+    return card;
+  }
+
+  function crmCard() {
+    var n = (S.ro('crm.clients', []) || []).length; if (!n) return null;
+    var td = today(), att = B.crmAttention(), ev = B.crmDue(), late = ev.filter(function (c) { return c.nextEvalDate < td; }).length, pd = B.crmPayDue(), red = att.filter(function (x) { return x.tone === 'red'; }).length;
+    var evTxt = !ev.length ? 'Evaluaciones al día' : late ? late + (late === 1 ? ' evaluación vencida' : ' evaluaciones vencidas') + (ev.length > late ? ' · ' + (ev.length - late) + ' por hacer' : '') : ev.length + (ev.length === 1 ? ' evaluación esta semana' : ' evaluaciones esta semana');
+    return h('button.card.tap', { type: 'button', 'aria-label': 'Abrir clientes', onclick: function () { B.push('crm'); } },
+      kHead('user', 'Clientes', chev()),
+      att.length ? h('div', h('span.hy-big', { style: red ? { color: 'var(--red)' } : null }, String(att.length)), h('span.hy-u', att.length === 1 ? 'pendiente' : 'pendientes')) : h('div', h('span.hy-big', { style: { color: 'var(--green)' } }, '✓'), h('span.hy-u', 'al día')),
+      h('div.hy-s', { style: late ? { color: 'var(--red)' } : null }, evTxt),
+      pd.length ? h('div.hy-s', { style: pd.some(function (c) { var p = B.crmPayInfo(c.id); return p && p.tone === 'red'; }) ? { color: 'var(--red)' } : null }, pd.length + ' por cobrar') : null);
+  }
+  function uniCard() {
+    var u = B.uniPending(); if (!u) return null;
+    var np = u.pend.length, nl = u.late.length, nh = u.today.length;
+    var line = !u.inSem ? (u.week > u.weeks ? 'Cuatrimestre terminado' : 'Aún no empieza') : !np ? 'Sin entregas esta semana' + (u.next ? ' · ' + u.next + ' la próxima' : '') : np + (np === 1 ? ' entrega pendiente' : ' entregas pendientes');
+    var f = u.first;
+    return h('button.card.tap', { type: 'button', 'aria-label': 'Abrir universidad', onclick: function () { B.push('uni'); } },
+      kHead('list', 'Universidad', chev()),
+      u.inSem ? h('div', h('span.hy-big', 'Sem. ' + u.week), h('span.hy-u', 'de ' + u.weeks)) : h('div.hy-big', { style: { fontSize: '1.15rem', lineHeight: '1.5' } }, u.name),
+      h('div.hy-s', line),
+      nl ? h('div.hy-s', { style: { color: 'var(--red)' } }, nl + (nl === 1 ? ' vencida' : ' vencidas') + (nh ? ' · ' + nh + ' para hoy' : '')) : nh ? h('div.hy-s', { style: { color: 'var(--yellow)' } }, nh + ' para hoy') : f && f.d ? h('div.hy-s.ell', 'Sigue: ' + B.dmon(f.d) + ' · ' + f.e.name) : null);
+  }
+  function finCard() {
+    var txt = B.finTotalTxt(finShow); if (txt === null) return null;
+    return h('div.card.hy-fin',
+      h('button.hy-tap', { type: 'button', 'aria-label': 'Abrir finanzas', onclick: function () { B.push('fin'); } }, h('span.hy-k', I('money', ''), 'Saldo'), h('span.money.hy-amt' + (finShow ? '' : '.dim'), txt)),
+      h('button.icon-btn', { type: 'button', 'aria-label': finShow ? 'Ocultar el saldo' : 'Mostrar el saldo', 'aria-pressed': finShow ? 'true' : 'false', onclick: function () { finShow = !finShow; B.refresh(); } }, I(finShow ? 'eye' : 'eyeoff')),
+      h('button.hy-go', { type: 'button', 'aria-label': 'Finanzas', onclick: function () { B.push('fin'); } }, chev()));
+  }
+
   B.screens.hoy = function (v) {
     var t = today();
     B.snapGoal();
-    v.appendChild(h('div.lt', h('div', h('span.sub', B.cap(B.dlong(t))), h('h1.t-large', { style: { margin: 0 } }, 'Hoy'))));
+    var root = v; v = h('div.hoy'); root.appendChild(v);
+    v.appendChild(h('div.hy-top', h('h1', 'Hoy'), h('span', B.cap(B.dlong(t)))));
     var days = B.lastBackupDays();
-    if ((days === null && (S.ro('foods', []) || []).length) || days > 7) v.appendChild(h('button.card.tap.banner', { type: 'button', onclick: function () { B.backupNow(); } },
-      h('b', days === null ? 'Aún no tienes un respaldo de Brunt. ' : 'Tu último respaldo es de hace ' + days + ' días. '), 'Toca para descargarlo y guardarlo en Archivos.'));
-    v.appendChild(B.macroCard(t, { tap: function () { B.nutriDate = t; B.go('nutri'); } }));
-    /* entreno de hoy */
-    var act = S.ro('activeSession', null), done = B.sessionsOn(t), nx = B.nextRoutine();
-    var gym;
-    if (act) gym = h('button.card.tap', { type: 'button', onclick: function () { B.openSession(); } }, h('div.card-h', h('span.t-head', 'Entreno en curso'), h('span.more', 'Seguir', I('chev', 'chev'))), h('div.rtn-meta', act.routineName));
-    else if (done.length) gym = h('button.card.tap', { type: 'button', onclick: function () { B.openSessDetail(done[done.length - 1].id); } },
-      h('div.card-h', h('span.t-head', I('check', ''), 'Entreno hecho'), h('span.more', 'Ver', I('chev', 'chev'))),
-      h('div.rtn-meta', done.map(function (s) { return (s.tipo || '').trim() + ' · ' + s.series + ' series · ' + s.dur + ' min'; }).join(' / ')));
-    else if (nx) gym = h('div.card', h('div.card-h', h('span.t-head', 'Te toca'), h('button.more', { type: 'button', onclick: function () { B.go('gym'); } }, 'Rutinas', I('chev', 'chev'))),
-      h('div', { style: { display: 'flex', alignItems: 'center', gap: '.7rem' } },
-        h('div', { style: { flex: '1', minWidth: '0' } }, h('div.t-title', nx.name.trim()), h('div.rtn-meta', (nx.exercises || []).length + ((nx.exercises || []).length === 1 ? ' ejercicio' : ' ejercicios') + (nx.groups ? ' · ' + B.musTxt(nx.groups) : ''))),
-        h('button.btn.primary', { type: 'button', onclick: function () { B.startRoutine(nx.id); } }, I('play'), 'Empezar')));
-    if (gym) v.appendChild(gym);
-    /* peso */
-    var lw = B.latestW();
-    v.appendChild(h('div.card',
-      h('div.card-h', h('span.t-head', 'Peso'), h('button.more', { type: 'button', onclick: function () { B.go('prog'); } }, 'Progreso', I('chev', 'chev'))),
-      lw ? h('div', { style: { display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '.6rem' } },
-        h('div', h('span.t-hero', { style: { fontSize: '2.2rem' } }, _wTxt(lw.peso)), h('span.dim', { style: { marginLeft: '.3rem', fontWeight: '600' } }, 'kg'),
-          h('div.t-sub.dim', B.drel(lw.fecha) + (B.avgW(t, 7) ? ' · promedio 7 días ' + B.n(B.avgW(t, 7), 2) + ' kg' : ''))),
-        h('button.btn.small', { type: 'button', onclick: function () { B.openWeigh(); } }, I('plus'), 'Pesaje'))
-        : h('div', h('p.dim', { style: { margin: '0 0 .7rem' } }, 'Aún no hay pesajes.'), h('button.btn.small.primary', { type: 'button', onclick: function () { B.openWeigh(); } }, I('plus'), 'Registrar peso'))));
-    v.appendChild(B.waterCard(t));
-    /* suplementos de hoy: se marcan aquí mismo con un toque */
-    var sd = B.suppToday();
-    if (sd.due.length) {
-      var dn = sd.due.filter(function (x) { return x.on; }).length;
-      v.appendChild(h('div.card', h('div.card-h', h('span.t-head', I('pill', ''), 'Suplementos'), h('button.more', { type: 'button', onclick: function () { B.push('supp'); } }, dn + ' de ' + sd.due.length, I('chev', 'chev'))),
-        h('div.group', { style: { margin: '0 -1rem -1rem', borderRadius: '0 0 var(--radius) var(--radius)' } }, sd.due.map(function (x) { return B.suppRow(x, t, function () { B.refresh(); }); }))));
-    }
-    /* el volumen de la semana vive solo aquí: tócalo para ver todos los músculos y su meta */
-    v.appendChild(B.volCard({ compact: true, tap: function () { B.openVolume(); } }));
-    /* lo de tus otros módulos que toca hoy o esta semana */
-    /* clientes: por cobrar y por evaluar juntos, cada uno con su motivo (1.10) */
-    var att = B.crmAttention();
-    if (att.length) v.appendChild(h('div.card', h('div.card-h', h('span.t-head', I('user', ''), 'Clientes pendientes'), h('button.more', { type: 'button', onclick: function () { B.push('crm'); } }, att.length > 4 ? 'Ver ' + att.length : 'Clientes', I('chev', 'chev'))),
-      h('div.group', { style: { margin: '0 -1rem -1rem' } }, att.slice(0, 4).map(B.crmAttnRow))));
-    var uw = B.uniWeek();
-    if (uw && uw.inSem) {
-      var pend = uw.now.filter(function (e) { return !(typeof e.grade === 'number'); });
-      v.appendChild(h('div.card', h('div.card-h', h('span.t-head', I('list', ''), 'Universidad · semana ' + uw.week), h('button.more', { type: 'button', onclick: function () { B.push('uni'); } }, 'Ver', I('chev', 'chev'))),
-        pend.length ? h('div.group', { style: { margin: '0 -1rem -1rem' } }, pend.slice(0, 4).map(function (e) { return B.uniEvalRow(uw.u, e, true); })) : h('div.t-sub.dim', 'Sin entregas pendientes esta semana' + (uw.next.length ? ' · la próxima: ' + uw.next.length : '') + '.')));
-    }
-    var ft = B.finTotal();
-    if (ft) v.appendChild(h('div.card', h('div.card-h', h('span.t-head', I('money', ''), 'Saldo'), h('div', { style: { display: 'flex', gap: '.4rem', alignItems: 'center' } },
-      h('button.icon-btn', { type: 'button', 'aria-label': ft.hide ? 'Mostrar montos' : 'Ocultar montos', onclick: B.finToggleHide, style: { width: '2rem', height: '2rem' } }, I(ft.hide ? 'eyeoff' : 'eye')),
-      h('button.more', { type: 'button', onclick: function () { B.push('fin'); } }, 'Finanzas', I('chev', 'chev')))),
-      h('div.money', { style: { fontSize: '1.7rem', fontWeight: '700', letterSpacing: '-.02em' } }, ft.txt)));
+    if ((days === null && (S.ro('foods', []) || []).length) || days > 7) v.appendChild(h('button.card.tap.banner.hy-bk', { type: 'button', onclick: function () { B.backupNow(); } },
+      h('span', h('b', days === null ? 'Sin respaldo todavía. ' : 'Respaldo de hace ' + days + ' días. '), 'Toca para descargarlo.'), chev()));
+    var act = S.ro('activeSession', null);
+    if (act) v.appendChild(h('button.card.tap.hy-act', { type: 'button', onclick: function () { B.openSession(); } }, h('span.hy-k', I('play', ''), 'Entreno en curso'), h('span.ell', (act.routineName || '').trim()), h('span.hy-more', 'Seguir', chev())));
+    v.appendChild(nutriCard(t));
+    v.appendChild(h('div.hy-grid', weightCard(t), waterCard(t)));
+    var dc = dailyCard(t); if (dc) v.appendChild(dc);
+    v.appendChild(volCard());
+    var two = [crmCard(), uniCard()].filter(Boolean);
+    if (two.length) v.appendChild(h('div.hy-grid', two));
+    var fc = finCard(); if (fc) v.appendChild(fc);
   };
 
   /* ── Progreso ── */
@@ -7490,6 +7655,14 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
     function of(n) { return evs.filter(function (e) { return evalWeek(u, e) === n; }).sort(function (a, b) { return (evalDate(u, a) || '9').localeCompare(evalDate(u, b) || '9'); }); }
     return { sem: sem, week: w, weeks: nWeeks(sem), inSem: w >= 1 && w <= nWeeks(sem), now: of(w), next: of(w + 1), subs: subs, u: u };
   };
+  /* para Inicio (1.11): entregas sin nota de esta semana, cuáles ya vencieron y la más próxima */
+  B.uniPending = function () {
+    var x = B.uniWeek(); if (!x) return null;
+    var td = today(), pend = x.now.filter(function (e) { return !isNum(e.grade); }).map(function (e) { return { e: e, d: evalDate(x.u, e) || '', sub: x.subs[e.subjectId] }; });
+    var late = pend.filter(function (p) { return p.d && p.d < td; }), hoy = pend.filter(function (p) { return p.d === td; });
+    var nxt = pend.filter(function (p) { return !p.d || p.d >= td; })[0] || null;
+    return { week: x.week, weeks: x.weeks, inSem: x.inSem, name: x.sem.name, pend: pend, late: late, today: hoy, first: late[0] || nxt, next: x.next.filter(function (e) { return !isNum(e.grade); }).length };
+  };
   B.uniSummary = function () {
     var x = B.uniWeek(); if (!x) return 'Crea tu cuatrimestre y tus materias';
     var pend = x.now.filter(function (e) { return !isNum(e.grade); }).length;
@@ -8051,6 +8224,8 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
   function ago(iso) { if (!iso) return 'sin fecha'; var d = B.isoDay(iso), n = B.daysBetween(d, today()); return n === 0 ? 'hoy' : n === 1 ? 'ayer' : n < 7 ? 'hace ' + n + ' días' : 'el ' + B.dmon(d); }
 
   B.finTotal = function () { var f = F(); if (!f.envs.length) return null; return { txt: totTxt(totals(f.envs)), hide: hidden(), n: f.envs.length }; };
+  /* para Inicio (1.11): el total a la vista o tapado, sin tocar el ajuste «ocultar montos» de Finanzas */
+  B.finTotalTxt = function (shown) { var f = F(); if (!f.envs.length) return null; var t = totals(f.envs), ks = Object.keys(t).sort(); return ks.map(function (c) { return shown ? B.crcFmt(t[c], c) : (CUR[c] || '') + '••••'; }).join(' · '); };
   B.finSummary = function () { var t = B.finTotal(); return t ? t.txt + ' · ' + t.n + (t.n === 1 ? ' sobre' : ' sobres') : 'Captura el saldo de tus sobres'; };
   B.finToggleHide = function () { var f = S.get('fin', null) || { groups: [], envs: [] }; f.hide = !f.hide; S.set('fin', f); B.refresh(); };
 
@@ -8720,6 +8895,22 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
     return out;
   }
   B.suppToday = function () { return due(today()); };
+  /* 1.11 · suplemento o medicamento: campo opcional s.kind ('med' | 'supp'); si no lo has elegido, es medicamento
+     cuando su nombre está en tu biblioteca farmacológica. No cambia marcas, dosis ni nada más. */
+  var phNames = null, phRef = null;
+  function inPharma(n) {
+    var u = S.ro('pharmUser', null);
+    if (!phNames || phRef !== u) { phNames = {}; phRef = u; try { phAll().forEach(function (f) { phNames[String(f.n || '').trim().toLowerCase()] = 1; }); } catch (e) {} }
+    return !!phNames[String(n || '').trim().toLowerCase()];
+  }
+  B.suppKind = function (s) { return s && (s.kind === 'med' || s.kind === 'supp') ? s.kind : inPharma(s && s.n) ? 'med' : 'supp'; };
+  /* fila corta para Inicio: casilla y nombre; la dosis, la nota y los componentes quedan en su ficha (al tocar el nombre) */
+  B.suppMini = function (x, date, after) {
+    var s = x.s;
+    var ck = h('button.check', { type: 'button', 'aria-pressed': x.on ? 'true' : 'false', 'aria-label': 'Tomado: ' + s.n, onclick: function () { B.suppToggle(x.i, date); x.on = !x.on; ck.setAttribute('aria-pressed', x.on ? 'true' : 'false'); el.classList.toggle('on', x.on); if (after) after(x); } }, I('check'));
+    var el = h('div.rd-it' + (x.on ? '.on' : ''), ck, h('button.rd-n', { type: 'button', 'aria-label': 'Abrir ' + s.n, onclick: function () { suppForm(x.i); } }, s.n));
+    return el;
+  };
   B.suppSummary = function () {
     var d = due(today()); if (!supps().length) return 'Agrega lo que tomas';
     if (!d.due.length) return (d.due.length + d.rest.length) + ' activos · hoy no toca ninguno';
@@ -8785,6 +8976,8 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
       });
     }
     paintComps();
+    var kind = s ? B.suppKind(s) : (pre && pre.kind) || 'supp', kind0 = kind;
+    var kseg = h('div.seg', [['supp', 'Suplemento'], ['med', 'Medicamento']].map(function (x) { return h('button', { type: 'button', 'aria-pressed': kind === x[0] ? 'true' : 'false', onclick: function () { kind = x[0]; Array.prototype.forEach.call(kseg.children, function (b, j) { b.setAttribute('aria-pressed', ['supp', 'med'][j] === kind ? 'true' : 'false'); }); } }, x[1]); }));
     var f = s ? JSON.parse(JSON.stringify(suppFreq(s))) : { type: 'daily' };
     var fType = f.type || 'daily', fDays = (f.days || []).slice(), fEvery = Math.max(2, parseInt(f.every) || 2), fStart = f.start || today();
     var freqBox = h('div');
@@ -8818,6 +9011,8 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
       var old = s ? all[i].n : null;
       rec.n = n; rec.d = note.value.trim(); rec.freq = freq; if (!rec.view) rec.view = out.length > 1 ? 'tomas' : 'cant'; delete rec.amt; delete rec.unit; delete rec.wk;
       if (out.length) rec.comps = out; else delete rec.comps;
+      /* el tipo solo se guarda si lo elegiste distinto a lo que se deduce (o si ya estaba guardado) */
+      if (kind !== kind0 || rec.kind || (!s && kind !== (inPharma(n) ? 'med' : 'supp'))) rec.kind = kind;
       var wasOn = s ? suppActive(all[i]) : true; rec.isActive = active.value; if (active.value) delete rec.offSince; else if (wasOn || !rec.offSince) rec.offSince = today();
       B.undoable(n + ' guardado', ['userSupps', 'suppChk'], function () {
         if (s) all[i] = rec; else all.push(rec);
@@ -8829,7 +9024,7 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
         S.set('userSupps', all);
       });
       a.close();
-    } }, body: h('div', h('label.field', h('span', 'Nombre'), name), h('div.field', h('span', 'Cantidad por toma'), compBox),
+    } }, body: h('div', h('label.field', h('span', 'Nombre'), name), h('div.field', h('span', 'Tipo'), kseg), h('div.field', h('span', 'Cantidad por toma'), compBox),
       h('button.btn.small', { type: 'button', style: { marginBottom: '.9rem' }, onclick: function () { comps.push({ id: 'c' + Date.now().toString(36) + comps.length, n: '', amt: '', unit: 'mg', wk: 0 }); paintComps(); } }, I('plus'), 'Componente'),
       h('div.field', h('span', 'Frecuencia'), freqBox), h('label.field', h('span', 'Nota'), note), active,
       s ? h('button.btn.block.danger', { type: 'button', style: { marginTop: '.4rem' }, onclick: function () {
@@ -8888,7 +9083,7 @@ root.CuatriSilabo = {parse, fileToLines, textToLines, docxXmlToLines, docxToLine
         if (ss.some(function (x) { return String(x.n).trim().toLowerCase() === String(f.n).trim().toLowerCase(); })) { B.toast(f.n + ' ya está en tus suplementos'); return; }
         sh.close(); var cur = phGet(id) || f;
         /* igual que Olympia: abre el suplemento nuevo con el nombre y la nota; tú completas cantidad y frecuencia */
-        suppForm(-1, { n: cur.n, d: [String(cur.dose || '').trim(), cur.cls || ''].filter(Boolean).join(' · ') }); B.toast('Completa cantidad y frecuencia');
+        suppForm(-1, { n: cur.n, kind: 'med', d: [String(cur.dose || '').trim(), cur.cls || ''].filter(Boolean).join(' · ') }); B.toast('Completa cantidad y frecuencia');
       } }, I('plus'), 'Agregar a mis suplementos')) });
   }
 })();
